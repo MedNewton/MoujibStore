@@ -21,7 +21,7 @@ import { l } from '@/lib/i18n'
 import { adminOrderPlugin } from './adminOrder'
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | MoujibStore` : 'MoujibStore'
+  return doc?.title ? `${doc.title} | Mobix Tech` : 'Mobix Tech'
 }
 
 const generateURL: GenerateURL<Product | Page> = ({ doc, collectionSlug }) => {

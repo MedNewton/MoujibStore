@@ -99,10 +99,10 @@ export async function Dashboard({ payload }: Props) {
   ].slice(0, 10)
 
   return (
-    <div className="moujib-dashboard" dir="rtl">
-      <div className="moujib-dashboard__header">
+    <div className="mobix-dashboard" dir="rtl">
+      <div className="mobix-dashboard__header">
         <h2>مرحبا 👋 هذا ملخص متجرك</h2>
-        <div className="moujib-dashboard__actions">
+        <div className="mobix-dashboard__actions">
           <a className="mj-btn mj-btn--primary" href="/admin/collections/orders/create">
             + تسجيل بيع جديد
           </a>
@@ -119,14 +119,14 @@ export async function Dashboard({ payload }: Props) {
 
       {pending.totalDocs > 0 && (
         <a
-          className="moujib-dashboard__alert"
+          className="mobix-dashboard__alert"
           href="/admin/collections/orders?where[status][equals]=pending"
         >
           🔔 لديك <strong>{pending.totalDocs}</strong> طلب جديد في انتظار التأكيد — اتصل بالزبون لتأكيده
         </a>
       )}
 
-      <div className="moujib-dashboard__stats">
+      <div className="mobix-dashboard__stats">
         <Stat label="مبيعات اليوم" value={formatPrice(sum(todays)) || '0 درهم'} hint={`${todays.length} طلب`} />
         <Stat label="مبيعات هذا الشهر" value={formatPrice(sum(month)) || '0 درهم'} hint={`${month.length} طلب`} />
         <Stat
@@ -137,7 +137,7 @@ export async function Dashboard({ payload }: Props) {
         <Stat label="طلبات في الانتظار" value={String(pending.totalDocs)} hint="تحتاج تأكيد" />
       </div>
 
-      <div className="moujib-dashboard__grid">
+      <div className="mobix-dashboard__grid">
         <section className="mj-card">
           <h3>المبيعات - آخر 14 يوم</h3>
           <div className="mj-chart">

@@ -31,7 +31,7 @@ export const StoreSettings: GlobalConfig = {
               name: 'storeName',
               type: 'text',
               label: l('اسم المتجر', 'Store name'),
-              defaultValue: 'MoujibStore',
+              defaultValue: 'Mobix Tech',
               required: true,
             },
             {

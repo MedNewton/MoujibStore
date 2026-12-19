@@ -7,7 +7,7 @@ export function SeedButton() {
   const [message, setMessage] = useState('')
 
   return (
-    <div className="moujib-dashboard__alert" style={{ cursor: 'default' }}>
+    <div className="mobix-dashboard__alert" style={{ cursor: 'default' }}>
       <p style={{ margin: '0 0 0.75rem' }}>
         المتجر فارغ حاليًا. يمكنك تحميل المنتجات التجريبية (الفئات الخمس وحوالي 30 منتجًا من لائحتك) ثم تعديل الأثمنة
         والصور والمخزون.

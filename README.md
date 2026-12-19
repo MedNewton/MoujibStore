@@ -1,10 +1,10 @@
-# MoujibStore — مجيب ستور
+# Mobix Tech — موبيكس تك
 
-Online shop + back office for MoujibStore (phone chargers, cases, audio, power banks, car accessories).
+Online shop + back office for Mobix Tech, live at **https://mobix-tech.shop** (phone chargers, cases, audio, power banks, car accessories).
 
 - **Storefront in Arabic (RTL):** home, shop with filters and sorting, category pages, product pages with
   variants, search, cart, cash-on-delivery checkout, order tracking, contact page, WhatsApp ordering.
-- **Back office (`/admin`, Arabic by default, French/English available):** products and variants, categories,
+- **Back office (`/admin`, in Arabic):** products and variants, categories,
   stock, orders and sales (website, WhatsApp, phone, in-store), clients, contact messages, dashboard with sales
   figures, best sellers and low-stock alerts, CSV export (opens in Excel).
 - **Stack:** [Payload CMS 3](https://payloadcms.com) ecommerce template on Next.js, Postgres (Neon free tier),
@@ -19,7 +19,7 @@ Online shop + back office for MoujibStore (phone chargers, cases, audio, power b
 3. **Environment variables** (Settings → Environment Variables):
    - `PAYLOAD_SECRET` — a long random string (`openssl rand -hex 32`).
    - `PREVIEW_SECRET` — another random string.
-   - `NEXT_PUBLIC_SERVER_URL` — `https://your-domain.ma` once the domain is connected (optional before that).
+   - `NEXT_PUBLIC_SERVER_URL` — optional: on Vercel the production domain (`https://mobix-tech.shop`) is used automatically.
 4. **Deploy.** The build runs `payload migrate` first, which creates the database tables.
 5. Open `https://<site>/admin` and create the first admin account.
 6. On the dashboard, click **"تحميل المنتجات التجريبية"** to load the 29 starter products and 5 categories

@@ -1,7 +1,7 @@
 {
-  "name": "moujibstore",
+  "name": "mobix-tech",
   "version": "1.0.0",
-  "description": "MoujibStore - Arabic e-commerce store + backoffice (Payload CMS + Next.js)",
+  "description": "Mobix Tech - Arabic e-commerce store + backoffice (Payload CMS + Next.js)",
   "license": "MIT",
   "type": "module",
   "scripts": {

@@ -44,7 +44,7 @@ export default buildConfig({
     // Built-in avatar (no external Gravatar requests)
     avatar: 'default',
     meta: {
-      titleSuffix: ' - MoujibStore',
+      titleSuffix: ' - Mobix Tech',
       icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
     },
   },

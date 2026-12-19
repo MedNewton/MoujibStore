@@ -9,7 +9,7 @@ export { WhatsAppIcon }
 
 export async function WhatsAppFloat() {
   const settings = await getSettings()
-  const href = whatsappLink(settings.whatsapp, 'السلام عليكم، عندي سؤال على منتج في MoujibStore')
+  const href = whatsappLink(settings.whatsapp, 'السلام عليكم، عندي سؤال على منتج في Mobix Tech')
   if (!href) return null
   return (
     <a

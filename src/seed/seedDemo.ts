@@ -3,7 +3,7 @@ import path from 'path'
 import type { Payload, PayloadRequest } from 'payload'
 
 /**
- * Demo catalogue based on MoujibStore's product list.
+ * Demo catalogue based on the store's product list.
  * Prices (in dirhams) and stock levels are PLACEHOLDERS: edit them in the admin.
  * Product photos re-use the category photo until real photos are uploaded.
  */
@@ -346,7 +346,7 @@ export async function seedDemo({
   await payload.updateGlobal({
     slug: 'store-settings',
     data: {
-      storeName: 'MoujibStore',
+      storeName: 'Mobix Tech',
       tagline: 'كل إكسسوارات هاتفك في مكان واحد',
       announcement: 'الدفع عند الاستلام 💵 التوصيل لجميع المدن المغربية 🚚',
       openingHours: 'كل يوم من 10:00 إلى 22:00',

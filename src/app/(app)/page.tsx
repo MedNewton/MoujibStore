@@ -55,7 +55,7 @@ export default async function HomePage() {
     .map((c) => (typeof c.image === 'object' ? (c.image as Media) : null))
     .filter((m): m is Media => Boolean(m?.url))
     .slice(0, 4)
-  const wa = whatsappLink(settings.whatsapp, 'السلام عليكم، بغيت نطلب من MoujibStore')
+  const wa = whatsappLink(settings.whatsapp, 'السلام عليكم، بغيت نطلب من Mobix Tech')
 
   return (
     <>

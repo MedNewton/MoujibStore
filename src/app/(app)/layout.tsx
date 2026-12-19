@@ -21,7 +21,7 @@ const cairo = Cairo({
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings()
-  const name = settings.storeName || 'MoujibStore'
+  const name = settings.storeName || 'Mobix Tech'
   return {
     metadataBase: new URL(getServerSideURL()),
     title: { default: `${name} | ${settings.tagline || 'إكسسوارات الهواتف'}`, template: `%s | ${name}` },

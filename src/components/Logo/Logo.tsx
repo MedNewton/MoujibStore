@@ -1,8 +1,16 @@
 import { cn } from '@/utilities/cn'
 import React from 'react'
 
-/** The MoujibStore mark: a shopping bag with a charging bolt. */
-export function LogoMark({ className, title = 'MoujibStore' }: { className?: string; title?: string }) {
+import { MarkShapes } from './MarkShapes'
+
+/** The Mobix Tech mark: a phone with a charging bolt. */
+export function LogoMark({
+  className,
+  title = 'Mobix Tech',
+}: {
+  className?: string
+  title?: string
+}) {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -11,24 +19,12 @@ export function LogoMark({ className, title = 'MoujibStore' }: { className?: str
       aria-label={title}
       className={cn('h-10 w-10 shrink-0', className)}
     >
-      <rect width="64" height="64" rx="15" fill="#0E0E10" />
-      <path
-        d="M24 23v-3.5a8 8 0 0 1 16 0V23"
-        fill="none"
-        stroke="#FFC21A"
-        strokeWidth="3.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M17.2 22h29.6a3 3 0 0 1 3 2.8l1.9 24.4a4 4 0 0 1-4 4.3H16.3a4 4 0 0 1-4-4.3l1.9-24.4a3 3 0 0 1 3-2.8z"
-        fill="#FFC21A"
-      />
-      <path d="M35.2 26.5 25 39.6h6.4l-2.6 10.4L39.4 36h-6.6l2.4-9.5z" fill="#0E0E10" />
+      <MarkShapes />
     </svg>
   )
 }
 
-/** Full logo: mark + "MoujibStore" wordmark + Arabic name. */
+/** Full logo: mark + "Mobix Tech" wordmark + Arabic name. */
 export function Logo({
   className,
   tone = 'dark',
@@ -49,8 +45,12 @@ export function Logo({
             tone === 'light' ? 'text-white' : 'text-ink',
           )}
         >
-          Moujib
-          <span className={tone === 'light' ? 'text-brand' : 'text-ink'}>Store</span>
+          Mobix
+          <span
+            className={cn('ms-1 font-semibold', tone === 'light' ? 'text-brand' : 'text-ink/70')}
+          >
+            Tech
+          </span>
           <span className="text-brand">.</span>
         </span>
         {showArabic && (
@@ -61,7 +61,7 @@ export function Logo({
               tone === 'light' ? 'text-white/70' : 'text-ink/60',
             )}
           >
-            مجيب ستور
+            موبيكس تك
           </span>
         )}
       </span>
