@@ -28,8 +28,9 @@ body {
  *    squeezed into a thin column. Show the open menu as a full-screen layer instead.
  */
 @media (max-width: 768px) {
+  /* The fixed menu leaves the grid, so the page must take the only column. */
   .template-default--nav-open {
-    grid-template-columns: 0 minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .template-default--nav-open .nav {
@@ -49,4 +50,89 @@ body {
 /* 3. Space between tabs (Payload's own spacing is reset by a later rule, so the labels touched). */
 .tabs-field__tab-button + .tabs-field__tab-button {
   margin-inline-start: 1.5rem;
+}
+
+/* ---------- Admin header: right-to-left fixes ---------- */
+
+/* Payload clips the home icon to 16px; show the whole logo mark. */
+.step-nav .step-nav__home {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.step-nav .step-nav__home > span,
+.step-nav .step-nav__home svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+/* The breadcrumb fade is drawn for left-to-right text; in Arabic it hides the start of the title. */
+.step-nav::after,
+.app-header__gradient-placeholder {
+  display: none;
+}
+
+/* Breadcrumbs: keep the current page title whole on one line, cut long ones with "…". */
+.step-nav {
+  min-width: 0;
+}
+.step-nav__last {
+  min-width: 0;
+}
+.step-nav .dashboard-breadcrumb-select .rs__control,
+.step-nav .dashboard-breadcrumb-select .rs__value-container,
+.step-nav .dashboard-breadcrumb-select .value-container {
+  flex-wrap: nowrap;
+  min-width: max-content;
+}
+.step-nav .dashboard-breadcrumb-select .rs__single-value {
+  max-width: none;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* Mirror Payload's left/right spacing in the header for Arabic. */
+[dir='rtl'] .app-header__actions-wrapper {
+  margin-right: 0;
+  margin-left: var(--base);
+}
+[dir='rtl'] .app-header__last-action {
+  margin-right: 0;
+  margin-left: var(--base);
+}
+
+@media (max-width: 1024px) {
+  [dir='rtl'] .app-header__actions {
+    margin-right: 0;
+    margin-left: var(--base);
+  }
+}
+
+@media (max-width: 768px) {
+  [dir='rtl'] .app-header__actions {
+    margin-left: 0;
+  }
+  [dir='rtl'] .app-header__localizer.localizer {
+    right: unset;
+    left: 40px;
+  }
+  .step-nav .dashboard-breadcrumb-select .rs__dropdown-indicator {
+    padding: 0 2px;
+  }
+
+  /* Menu open: the header stays on top, full width, with a solid background. */
+  .app-header--nav-open {
+    position: fixed;
+    top: 0;
+    inset-inline: 0;
+    width: 100%;
+    background-color: var(--theme-bg);
+    border-bottom: 1px solid var(--theme-elevation-100);
+  }
+  .template-default--nav-open .nav__scroll {
+    padding-top: calc(var(--app-header-height) + var(--base));
+  }
 }
