@@ -172,6 +172,9 @@ export const plugins: Plugin[] = [
     // Only active when the Blob store is connected (BLOB_READ_WRITE_TOKEN is set by Vercel).
     // Without it (local dev) files are stored on disk in /public/media.
     enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
+    // Keep the storage columns in the schema even without the token, so migrations generated
+    // locally match production (where the Blob store is connected).
+    alwaysInsertFields: true,
     // Serve images straight from the Blob CDN (faster, no serverless function per image).
     collections: { media: { disablePayloadAccessControl: true } },
     token: process.env.BLOB_READ_WRITE_TOKEN,

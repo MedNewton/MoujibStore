@@ -18,7 +18,10 @@ type DemoProduct = {
   brand?: string
   short?: string
   /** variant type key + options with their own price/stock */
-  variants?: { type: 'power' | 'iphone' | 'color'; options: { label: string; price?: number; stock?: number }[] }
+  variants?: {
+    type: 'power' | 'iphone' | 'color'
+    options: { label: string; price?: number; stock?: number }[]
+  }
 }
 
 const CATEGORIES: {
@@ -34,20 +37,63 @@ const CATEGORIES: {
     description: 'شواحن سريعة وأصلية لكل الهواتف، كابلات ومشتركات USB.',
     image: 'chargers.jpg',
     products: [
-      { title: 'شاحن آيفون 20W', keywords: 'Chargeur iPhone, adaptateur, apple', price: 149, compareAt: 199, stock: 15, featured: true, short: 'شاحن سريع USB-C متوافق مع جميع أجهزة آيفون.' },
-      { title: 'شاحن سامسونج 25W', keywords: 'Chargeur Samsung, super fast charging', price: 129, stock: 12, short: 'شحن فائق السرعة لهواتف سامسونج جالاكسي.' },
+      {
+        title: 'شاحن آيفون 20W',
+        keywords: 'Chargeur iPhone, adaptateur, apple',
+        price: 149,
+        compareAt: 199,
+        stock: 15,
+        featured: true,
+        short: 'شاحن سريع USB-C متوافق مع جميع أجهزة آيفون.',
+      },
+      {
+        title: 'شاحن سامسونج 25W',
+        keywords: 'Chargeur Samsung, super fast charging',
+        price: 129,
+        stock: 12,
+        short: 'شحن فائق السرعة لهواتف سامسونج جالاكسي.',
+      },
       {
         title: 'شاحن Type-C سريع',
         keywords: 'Chargeur Type-C 20W 25W 45W, chargeur rapide usb-c',
         price: 99,
         featured: true,
         short: 'اختر القوة المناسبة لهاتفك: 20W أو 25W أو 45W.',
-        variants: { type: 'power', options: [{ label: '20W', price: 99, stock: 10 }, { label: '25W', price: 119, stock: 8 }, { label: '45W', price: 179, stock: 4 }] },
+        variants: {
+          type: 'power',
+          options: [
+            { label: '20W', price: 99, stock: 10 },
+            { label: '25W', price: 119, stock: 8 },
+            { label: '45W', price: 179, stock: 4 },
+          ],
+        },
       },
-      { title: 'كابل USB-C', keywords: 'Câble USB-C, cable type c', price: 49, stock: 40, short: 'كابل متين للشحن ونقل البيانات، طول 1 متر.' },
-      { title: 'كابل لايتنينغ للآيفون', keywords: 'Câble Lightning, cable iphone', price: 49, stock: 35, short: 'كابل شحن للآيفون، طول 1 متر.' },
-      { title: 'شاحن سريع', keywords: 'Chargeur rapide, fast charger, quick charge', price: 99, stock: 20 },
-      { title: 'مشترك USB متعدد المنافذ', keywords: 'Multiprise USB, multiprise', price: 149, stock: 6 },
+      {
+        title: 'كابل USB-C',
+        keywords: 'Câble USB-C, cable type c',
+        price: 49,
+        stock: 40,
+        short: 'كابل متين للشحن ونقل البيانات، طول 1 متر.',
+      },
+      {
+        title: 'كابل لايتنينغ للآيفون',
+        keywords: 'Câble Lightning, cable iphone',
+        price: 49,
+        stock: 35,
+        short: 'كابل شحن للآيفون، طول 1 متر.',
+      },
+      {
+        title: 'شاحن سريع',
+        keywords: 'Chargeur rapide, fast charger, quick charge',
+        price: 99,
+        stock: 20,
+      },
+      {
+        title: 'مشترك USB متعدد المنافذ',
+        keywords: 'Multiprise USB, multiprise',
+        price: 149,
+        stock: 6,
+      },
     ],
   },
   {
@@ -94,7 +140,12 @@ const CATEGORIES: {
           ],
         },
       },
-      { title: 'زجاج حماية الشاشة', keywords: 'Verre trempé, glass, protection ecran', price: 39, stock: 50 },
+      {
+        title: 'زجاج حماية الشاشة',
+        keywords: 'Verre trempé, glass, protection ecran',
+        price: 39,
+        stock: 50,
+      },
       { title: 'حماية الكاميرا', keywords: 'Protection caméra, camera lens', price: 39, stock: 30 },
       { title: 'فيلم هيدروجيل', keywords: 'Film hydrogel, protection', price: 59, stock: 20 },
     ],
@@ -105,10 +156,24 @@ const CATEGORIES: {
     description: 'سماعات بلوتوث وسلكية، هيدفون، مكبرات صوت وميكروفونات.',
     image: 'audio.jpg',
     products: [
-      { title: 'سماعات بلوتوث لاسلكية', keywords: 'Écouteurs Bluetooth, airpods, earbuds', price: 199, compareAt: 249, stock: 10, featured: true, short: 'صوت نقي، بطارية تدوم طويلا وعلبة شحن.' },
+      {
+        title: 'سماعات بلوتوث لاسلكية',
+        keywords: 'Écouteurs Bluetooth, airpods, earbuds',
+        price: 199,
+        compareAt: 249,
+        stock: 10,
+        featured: true,
+        short: 'صوت نقي، بطارية تدوم طويلا وعلبة شحن.',
+      },
       { title: 'سماعات سلكية', keywords: 'Écouteurs filaires, kit, kitman', price: 49, stock: 25 },
       { title: 'هيدفون بلوتوث', keywords: 'Casque Bluetooth, headphone', price: 249, stock: 5 },
-      { title: 'مكبر صوت بلوتوث صغير', keywords: 'Mini haut-parleur Bluetooth, speaker, baffle', price: 149, stock: 7, featured: true },
+      {
+        title: 'مكبر صوت بلوتوث صغير',
+        keywords: 'Mini haut-parleur Bluetooth, speaker, baffle',
+        price: 149,
+        stock: 7,
+        featured: true,
+      },
       { title: 'ميكروفون لاسلكي', keywords: 'Microphone sans fil, micro', price: 199, stock: 4 },
     ],
   },
@@ -118,11 +183,38 @@ const CATEGORIES: {
     description: 'باور بانك، شواحن لاسلكية وماغ سيف.',
     image: 'power.jpg',
     products: [
-      { title: 'باور بانك 10000mAh', keywords: 'Power Bank 10.000 mAh, batterie externe', price: 149, stock: 12, featured: true },
-      { title: 'باور بانك 20000mAh', keywords: 'Power Bank 20.000 mAh, batterie externe', price: 229, compareAt: 269, stock: 8 },
-      { title: 'باور بانك ماغ سيف', keywords: 'Power Bank MagSafe, magnetique', price: 249, stock: 6 },
-      { title: 'شاحن لاسلكي', keywords: 'Chargeur sans fil, wireless charger, induction', price: 149, stock: 9 },
-      { title: 'حامل شاحن مغناطيسي', keywords: 'Support chargeur magnétique, magsafe stand', price: 199, stock: 4 },
+      {
+        title: 'باور بانك 10000mAh',
+        keywords: 'Power Bank 10.000 mAh, batterie externe',
+        price: 149,
+        stock: 12,
+        featured: true,
+      },
+      {
+        title: 'باور بانك 20000mAh',
+        keywords: 'Power Bank 20.000 mAh, batterie externe',
+        price: 229,
+        compareAt: 269,
+        stock: 8,
+      },
+      {
+        title: 'باور بانك ماغ سيف',
+        keywords: 'Power Bank MagSafe, magnetique',
+        price: 249,
+        stock: 6,
+      },
+      {
+        title: 'شاحن لاسلكي',
+        keywords: 'Chargeur sans fil, wireless charger, induction',
+        price: 149,
+        stock: 9,
+      },
+      {
+        title: 'حامل شاحن مغناطيسي',
+        keywords: 'Support chargeur magnétique, magsafe stand',
+        price: 199,
+        stock: 4,
+      },
     ],
   },
   {
@@ -131,9 +223,25 @@ const CATEGORIES: {
     description: 'حوامل الهاتف للسيارة، شواحن وكابلات السيارة.',
     image: 'car.jpg',
     products: [
-      { title: 'حامل الهاتف للسيارة', keywords: 'Support téléphone voiture, porte telephone', price: 79, stock: 14 },
-      { title: 'شاحن سيارة USB', keywords: 'Chargeur voiture USB, allume cigare', price: 79, stock: 12 },
-      { title: 'حامل مغناطيسي للسيارة', keywords: 'Support magnétique voiture, aimant', price: 99, stock: 10, featured: true },
+      {
+        title: 'حامل الهاتف للسيارة',
+        keywords: 'Support téléphone voiture, porte telephone',
+        price: 79,
+        stock: 14,
+      },
+      {
+        title: 'شاحن سيارة USB',
+        keywords: 'Chargeur voiture USB, allume cigare',
+        price: 79,
+        stock: 12,
+      },
+      {
+        title: 'حامل مغناطيسي للسيارة',
+        keywords: 'Support magnétique voiture, aimant',
+        price: 99,
+        stock: 10,
+        featured: true,
+      },
       { title: 'كابل السيارة', keywords: 'Câble voiture, cable court', price: 49, stock: 20 },
     ],
   },
@@ -228,17 +336,16 @@ export async function seedDemo({
   for (const [index, category] of CATEGORIES.entries()) {
     // Images are optional: on Vercel without a Blob store the upload cannot be saved,
     // so the demo still loads (without pictures) instead of failing.
-    const image = await payload
-      .create({
+    const image = await (async () =>
+      payload.create({
         collection: 'media',
         data: { alt: category.title },
         file: await loadImage(category.image, serverURL),
         ...ctx,
-      })
-      .catch((err) => {
-        payload.logger.warn(`Seed image ${category.image} skipped: ${err?.message ?? err}`)
-        return null
-      })
+      }))().catch((err) => {
+      payload.logger.warn(`Seed image ${category.image} skipped: ${err?.message ?? err}`)
+      return null
+    })
     const cat = await payload.create({
       collection: 'categories',
       data: {
@@ -311,7 +418,10 @@ export async function seedDemo({
               size: 'full',
               richText: richText([
                 ['h2', 'التوصيل'],
-                ['p', 'نوصل لجميع المدن المغربية خلال 24 إلى 72 ساعة. نتصل بك أولًا لتأكيد الطلب والعنوان.'],
+                [
+                  'p',
+                  'نوصل لجميع المدن المغربية خلال 24 إلى 72 ساعة. نتصل بك أولًا لتأكيد الطلب والعنوان.',
+                ],
                 ['h2', 'الدفع'],
                 ['p', 'الدفع نقدًا عند الاستلام. يمكنك تفقد المنتج قبل الدفع.'],
                 ['h2', 'الإرجاع والاستبدال'],
@@ -329,7 +439,7 @@ export async function seedDemo({
 }
 
 /** Minimal Lexical rich text builder for headings/paragraphs. */
-function richText(blocks: [('h2' | 'p'), string][]) {
+function richText(blocks: ['h2' | 'p', string][]) {
   return {
     root: {
       type: 'root',
@@ -344,8 +454,71 @@ function richText(blocks: [('h2' | 'p'), string][]) {
         format: '',
         indent: 0,
         version: 1,
-        children: [{ type: 'text', text, detail: 0, format: 0, mode: 'normal', style: '', version: 1 }],
+        children: [
+          { type: 'text', text, detail: 0, format: 0, mode: 'normal', style: '', version: 1 },
+        ],
       })),
     },
   } as any
+}
+
+/**
+ * Repair step for stores seeded without pictures (e.g. image storage was unavailable):
+ * gives each demo category with no image its photo, and uses it for that category's
+ * products that have no gallery. Never touches categories or products that already have images.
+ */
+export async function attachDemoImages({
+  payload,
+  serverURL,
+}: {
+  payload: Payload
+  serverURL?: string
+}) {
+  const ctx = { overrideAccess: true, context: { disableRevalidate: true } }
+  let attached = 0
+
+  for (const category of CATEGORIES) {
+    const found = await payload.find({
+      collection: 'categories',
+      where: { slug: { equals: category.slug } },
+      limit: 1,
+      depth: 0,
+      ...ctx,
+    })
+    const cat = found.docs[0]
+    if (!cat || cat.image) continue
+
+    const image = await payload.create({
+      collection: 'media',
+      data: { alt: category.title },
+      file: await loadImage(category.image, serverURL),
+      ...ctx,
+    })
+    await payload.update({
+      collection: 'categories',
+      id: cat.id,
+      data: { image: image.id },
+      ...ctx,
+    })
+
+    const products = await payload.find({
+      collection: 'products',
+      where: { categories: { contains: cat.id } },
+      limit: 200,
+      depth: 0,
+      draft: true,
+      ...ctx,
+    })
+    for (const product of products.docs) {
+      if (product.gallery?.length) continue
+      await payload.update({
+        collection: 'products',
+        id: product.id,
+        data: { gallery: [{ image: image.id }], _status: product._status ?? 'published' },
+        ...ctx,
+      })
+      attached++
+    }
+  }
+  return attached
 }
