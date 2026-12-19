@@ -263,6 +263,57 @@ const slugify = (value: string) =>
     .replace(/[^a-z0-9\u0600-\u06ff]+/g, '-')
     .replace(/(^-|-$)/g, '')
 
+/**
+ * Options for creating a media document. The storage plugin caches the uploaded file on
+ * `req.context`, and Payload keeps the context object we pass by reference, so a shared
+ * context (or a shared req) makes every upload after the first one silently reuse or skip
+ * the first file. Each media create therefore gets its own fresh context and no req.
+ */
+const mediaCtx = () => ({ overrideAccess: true, context: { disableRevalidate: true } })
+
+/**
+ * Re-uploads demo photos whose media document exists but whose file is missing from the
+ * Vercel Blob store (an earlier seed saved the documents without uploading the files).
+ * Only files that ship in public/seed are checked, so this is cheap and never touches
+ * photos added in the back office. Returns the number of files restored.
+ */
+export async function repairMissingDemoBlobs({ payload }: { payload: Payload }) {
+  const token = process.env.BLOB_READ_WRITE_TOKEN
+  if (!token) return 0
+  const seedDir = path.resolve(process.cwd(), 'public/seed')
+  const seedFiles = CATEGORIES.map((c) => c.image).filter((f) =>
+    fs.existsSync(path.join(seedDir, f)),
+  )
+  if (!seedFiles.length) return 0
+
+  const { docs } = await payload.find({
+    collection: 'media',
+    where: { filename: { in: seedFiles } },
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const { put } = await import('@vercel/blob')
+  let restored = 0
+  for (const doc of docs) {
+    if (!doc.url?.startsWith('https://') || !doc.filename) continue
+    const head = await fetch(doc.url, { method: 'HEAD' }).catch(() => null)
+    if (head?.ok) continue
+    const data = fs.readFileSync(path.join(seedDir, doc.filename))
+    const pathname = new URL(doc.url).pathname.replace(/^\/+/, '')
+    await put(pathname, data, {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: doc.mimeType || 'image/jpeg',
+      token,
+    })
+    payload.logger.info(`[build seed] Restored missing photo ${pathname}`)
+    restored++
+  }
+  return restored
+}
+
 async function loadImage(file: string, serverURL?: string) {
   const local = path.resolve(process.cwd(), 'public/seed', file)
   if (fs.existsSync(local)) {
@@ -341,7 +392,7 @@ export async function seedDemo({
         collection: 'media',
         data: { alt: category.title },
         file: await loadImage(category.image, serverURL),
-        ...ctx,
+        ...mediaCtx(),
       }))().catch((err) => {
       payload.logger.warn(`Seed image ${category.image} skipped: ${err?.message ?? err}`)
       return null
@@ -492,7 +543,7 @@ export async function attachDemoImages({
       collection: 'media',
       data: { alt: category.title },
       file: await loadImage(category.image, serverURL),
-      ...ctx,
+      ...mediaCtx(),
     })
     await payload.update({
       collection: 'categories',
