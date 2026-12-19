@@ -1,192 +1,24 @@
-import type { Media, Product } from '@/payload-types'
-
-import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { GridTileImage } from '@/components/Grid/tile'
-import { Gallery } from '@/components/product/Gallery'
-import { ProductDescription } from '@/components/product/ProductDescription'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import type { Metadata } from 'next'
+import { Banknote, RotateCcw, Truck } from 'lucide-react'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React, { Suspense } from 'react'
-import { Button } from '@/components/ui/button'
-import { ChevronLeftIcon } from 'lucide-react'
-import { Metadata } from 'next'
 
-type Args = {
-  params: Promise<{
-    slug: string
-  }>
-}
+import { Gallery } from '@/components/product/Gallery'
+import { PurchasePanel } from '@/components/product/PurchasePanel'
+import { RichText } from '@/components/RichText'
+import { ProductGrid, productCardSelect } from '@/components/store/ProductCard'
+import { discountPercent } from '@/components/store/PriceTag'
+import { getPayloadClient, getSettings, productImage } from '@/lib/store'
+import type { Category, Media, Product } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
 
-export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const { slug } = await params
-  const product = await queryProductBySlug({ slug })
+type Args = { params: Promise<{ slug: string }> }
 
-  if (!product) return notFound()
-
-  const gallery = product.gallery?.filter((item) => typeof item.image === 'object') || []
-
-  const metaImage = typeof product.meta?.image === 'object' ? product.meta?.image : undefined
-  const canIndex = product._status === 'published'
-
-  const seoImage = metaImage || (gallery.length ? (gallery[0]?.image as Media) : undefined)
-
-  return {
-    description: product.meta?.description || '',
-    openGraph: seoImage?.url
-      ? {
-          images: [
-            {
-              alt: seoImage?.alt,
-              height: seoImage.height!,
-              url: seoImage?.url,
-              width: seoImage.width!,
-            },
-          ],
-        }
-      : null,
-    robots: {
-      follow: canIndex,
-      googleBot: {
-        follow: canIndex,
-        index: canIndex,
-      },
-      index: canIndex,
-    },
-    title: product.meta?.title || product.title,
-  }
-}
-
-export default async function ProductPage({ params }: Args) {
-  const { slug } = await params
-  const product = await queryProductBySlug({ slug })
-
-  if (!product) return notFound()
-
-  const gallery =
-    product.gallery
-      ?.filter((item) => typeof item.image === 'object')
-      .map((item) => ({
-        ...item,
-        image: item.image as Media,
-      })) || []
-
-  const metaImage = typeof product.meta?.image === 'object' ? product.meta?.image : undefined
-  const hasStock = product.enableVariants
-    ? product?.variants?.docs?.some((variant) => {
-        if (typeof variant !== 'object') return false
-        return variant.inventory && variant?.inventory > 0
-      })
-    : product.inventory! > 0
-
-  let price = product.priceInUSD
-
-  if (product.enableVariants && product?.variants?.docs?.length) {
-    price = product?.variants?.docs?.reduce((acc, variant) => {
-      if (typeof variant === 'object' && variant?.priceInUSD && acc && variant?.priceInUSD > acc) {
-        return variant.priceInUSD
-      }
-      return acc
-    }, price)
-  }
-
-  const productJsonLd = {
-    name: product.title,
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    description: product.description,
-    image: metaImage?.url,
-    offers: {
-      '@type': 'AggregateOffer',
-      availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      price: price,
-      priceCurrency: 'usd',
-    },
-  }
-
-  const relatedProducts =
-    product.relatedProducts?.filter((relatedProduct) => typeof relatedProduct === 'object') ?? []
-
-  return (
-    <React.Fragment>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productJsonLd),
-        }}
-        type="application/ld+json"
-      />
-      <div className="container pt-8 pb-8">
-        <Button asChild variant="ghost" className="mb-4">
-          <Link href="/shop">
-            <ChevronLeftIcon />
-            All products
-          </Link>
-        </Button>
-        <div className="flex flex-col gap-12 rounded-lg border p-8 md:py-12 lg:flex-row lg:gap-8 bg-primary-foreground">
-          <div className="h-full w-full basis-full lg:basis-1/2">
-            <Suspense
-              fallback={
-                <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden" />
-              }
-            >
-              {Boolean(gallery?.length) && <Gallery gallery={gallery} />}
-            </Suspense>
-          </div>
-
-          <div className="basis-full lg:basis-1/2">
-            <ProductDescription product={product} />
-          </div>
-        </div>
-      </div>
-
-      {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
-
-      {relatedProducts.length ? (
-        <div className="container">
-          <RelatedProducts products={relatedProducts as Product[]} />
-        </div>
-      ) : (
-        <></>
-      )}
-    </React.Fragment>
-  )
-}
-
-function RelatedProducts({ products }: { products: Product[] }) {
-  if (!products.length) return null
-
-  return (
-    <div className="py-8">
-      <h2 className="mb-4 text-2xl font-bold">Related Products</h2>
-      <ul className="flex w-full gap-4 overflow-x-auto pt-1">
-        {products.map((product) => (
-          <li
-            className="aspect-square w-full flex-none min-[475px]:w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/5"
-            key={product.id}
-          >
-            <Link className="relative h-full w-full" href={`/products/${product.slug}`}>
-              <GridTileImage
-                label={{
-                  amount: product.priceInUSD!,
-                  title: product.title,
-                }}
-                media={product.meta?.image as Media}
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-const queryProductBySlug = async ({ slug }: { slug: string }) => {
+const queryProductBySlug = async (slug: string) => {
   const { isEnabled: draft } = await draftMode()
-
-  const payload = await getPayload({ config: configPromise })
-
+  const payload = await getPayloadClient()
   const result = await payload.find({
     collection: 'products',
     depth: 3,
@@ -195,24 +27,151 @@ const queryProductBySlug = async ({ slug }: { slug: string }) => {
     overrideAccess: draft,
     pagination: false,
     where: {
-      and: [
-        {
-          slug: {
-            equals: slug,
-          },
-        },
-        ...(draft ? [] : [{ _status: { equals: 'published' } }]),
-      ],
+      and: [{ slug: { equals: decodeURIComponent(slug) } }, ...(draft ? [] : [{ _status: { equals: 'published' } }])],
     },
     populate: {
-      variants: {
-        title: true,
-        priceInUSD: true,
-        inventory: true,
-        options: true,
-      },
+      variants: { title: true, priceInMAD: true, inventory: true, options: true },
     },
   })
-
   return result.docs?.[0] || null
+}
+
+export async function generateMetadata({ params }: Args): Promise<Metadata> {
+  const { slug } = await params
+  const product = await queryProductBySlug(slug)
+  if (!product) return {}
+  const image = productImage(product)
+  return {
+    title: product.meta?.title || product.title,
+    description: product.meta?.description || product.shortDescription || undefined,
+    openGraph: image?.url ? { images: [{ url: image.url, alt: image.alt || product.title }] } : undefined,
+  }
+}
+
+export default async function ProductPage({ params }: Args) {
+  const { slug } = await params
+  const [product, settings] = await Promise.all([queryProductBySlug(slug), getSettings()])
+  if (!product) return notFound()
+
+  const payload = await getPayloadClient()
+  const gallery =
+    product.gallery
+      ?.filter((item) => typeof item.image === 'object')
+      .map((item) => ({ ...item, image: item.image as Media })) || []
+  const categories = (product.categories || []).filter((c): c is Category => typeof c === 'object')
+  const discount = discountPercent(product.minPrice, product.compareAtPrice)
+
+  // Related: chosen by hand, otherwise products from the same category
+  let related = (product.relatedProducts || []).filter((p): p is Product => typeof p === 'object')
+  if (!related.length && categories[0]) {
+    const res = await payload.find({
+      collection: 'products',
+      where: {
+        and: [
+          { _status: { equals: 'published' } },
+          { categories: { contains: categories[0].id } },
+          { id: { not_equals: product.id } },
+        ],
+      },
+      limit: 4,
+      depth: 1,
+      select: productCardSelect,
+    })
+    related = res.docs as Product[]
+  }
+
+  const url = `${getServerSideURL()}/products/${product.slug}`
+  const image = productImage(product)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    description: product.shortDescription || undefined,
+    image: image?.url,
+    brand: product.brand || undefined,
+    sku: product.sku || undefined,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'MAD',
+      price: ((product.minPrice || 0) / 100).toFixed(2),
+      availability: (product.totalStock || 0) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url,
+    },
+  }
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="container py-6 md:py-10">
+        <nav className="mb-5 text-sm text-muted-foreground" aria-label="breadcrumb">
+          <Link href="/" className="hover:text-ink">الرئيسية</Link>
+          <span className="mx-2">/</span>
+          {categories[0] ? (
+            <Link href={`/category/${categories[0].slug}`} className="hover:text-ink">
+              {categories[0].title}
+            </Link>
+          ) : (
+            <Link href="/shop" className="hover:text-ink">المتجر</Link>
+          )}
+          <span className="mx-2">/</span>
+          <span className="text-ink">{product.title}</span>
+        </nav>
+
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+          <div className="relative">
+            {discount > 0 && (
+              <span dir="ltr" className="absolute start-3 top-3 z-10 rounded-full bg-red-600 px-3 py-1 text-sm font-bold text-white">
+                -{discount}%
+              </span>
+            )}
+            <Suspense fallback={<div className="aspect-square rounded-3xl bg-card" />}>
+              {gallery.length ? (
+                <Gallery gallery={gallery} />
+              ) : (
+                <div className="flex aspect-square items-center justify-center rounded-3xl bg-card text-7xl">📦</div>
+              )}
+            </Suspense>
+          </div>
+
+          <div className="space-y-5">
+            <div className="space-y-2">
+              {product.brand && <p className="text-sm font-bold text-muted-foreground">{product.brand}</p>}
+              <h1 className="text-2xl font-extrabold leading-snug md:text-3xl">{product.title}</h1>
+              {product.shortDescription && <p className="text-muted-foreground">{product.shortDescription}</p>}
+            </div>
+
+            <Suspense fallback={null}>
+              <PurchasePanel product={product} whatsapp={settings.whatsapp} productUrl={url} />
+            </Suspense>
+
+            <ul className="grid gap-3 rounded-2xl bg-card p-4 text-sm">
+              <li className="flex items-center gap-3">
+                <Banknote className="h-5 w-5 shrink-0" /> الدفع نقدًا عند الاستلام - لا حاجة لبطاقة بنكية
+              </li>
+              <li className="flex items-center gap-3">
+                <Truck className="h-5 w-5 shrink-0" /> {settings.deliveryInfo || 'التوصيل لجميع المدن المغربية'}
+              </li>
+              <li className="flex items-center gap-3">
+                <RotateCcw className="h-5 w-5 shrink-0" /> تفقد المنتج عند الاستلام قبل الدفع
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {product.description && (
+          <section className="mt-12 max-w-3xl">
+            <h2 className="mb-4 text-xl font-extrabold">وصف المنتج</h2>
+            <RichText data={product.description} enableGutter={false} />
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section className="mt-14">
+            <h2 className="mb-5 text-xl font-extrabold">قد يعجبك أيضًا</h2>
+            <ProductGrid products={related} />
+          </section>
+        )}
+      </div>
+    </>
+  )
 }

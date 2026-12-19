@@ -1,65 +1,103 @@
-import type { Footer } from '@/payload-types'
-
-import { FooterMenu } from '@/components/Footer/menu'
-import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import Link from 'next/link'
-import React, { Suspense } from 'react'
-import { LogoIcon } from '@/components/icons/logo'
+import React from 'react'
 
-const { COMPANY_NAME, SITE_NAME } = process.env
+import { Logo } from '@/components/Logo/Logo'
+import { getCategories, getPayloadClient, getSettings } from '@/lib/store'
 
 export async function Footer() {
-  const footer: Footer = await getCachedGlobal('footer', 1)()
-  const menu = footer.navItems || []
-  const currentYear = new Date().getFullYear()
-  const copyrightDate = 2023 + (currentYear > 2023 ? `-${currentYear}` : '')
-  const skeleton = 'w-full h-6 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700'
-
-  const copyrightName = COMPANY_NAME || SITE_NAME || ''
+  const [settings, categories, payload] = await Promise.all([getSettings(), getCategories(), getPayloadClient()])
+  const pages = await payload.find({
+    collection: 'pages',
+    where: { and: [{ _status: { equals: 'published' } }, { slug: { not_equals: 'home' } }] },
+    select: { title: true, slug: true },
+    limit: 10,
+    depth: 0,
+  })
+  const year = new Date().getFullYear()
+  const socials = [
+    { name: 'Facebook', href: settings.facebook },
+    { name: 'Instagram', href: settings.instagram },
+    { name: 'TikTok', href: settings.tiktok },
+  ].filter((s) => s.href)
 
   return (
-    <footer className="text-sm text-neutral-500 dark:text-neutral-400">
-      <div className="container">
-        <div className="flex w-full flex-col gap-6 border-t border-neutral-200 py-12 text-sm md:flex-row md:gap-12 dark:border-neutral-700">
-          <div>
-            <Link className="flex items-center gap-2 text-black md:pt-1 dark:text-white" href="/">
-              <LogoIcon className="w-6" />
-              <span className="sr-only">{SITE_NAME}</span>
-            </Link>
-          </div>
-          <Suspense
-            fallback={
-              <div className="flex h-[188px] w-[200px] flex-col gap-2">
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-                <div className={skeleton} />
-              </div>
-            }
-          >
-            <FooterMenu menu={menu} />
-          </Suspense>
-          <div className="md:ml-auto flex flex-col gap-4 items-end">
-            <ThemeSelector />
-          </div>
+    <footer className="mt-16 bg-ink text-white/80">
+      <div className="container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4">
+          <Logo tone="light" />
+          <p className="text-sm leading-relaxed">
+            {settings.tagline}. شواحن، أغطية، سماعات، بطاريات متنقلة وإكسسوارات السيارات بأثمنة مناسبة.
+          </p>
+          {socials.length > 0 && (
+            <div className="flex gap-3 text-sm">
+              {socials.map((s) => (
+                <a key={s.name} href={s.href!} target="_blank" rel="noopener noreferrer" className="hover:text-brand">
+                  {s.name}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+        <div>
+          <h3 className="mb-4 font-bold text-white">الفئات</h3>
+          <ul className="space-y-2 text-sm">
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Link className="hover:text-brand" href={`/category/${c.slug}`}>
+                  {c.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-4 font-bold text-white">معلومات</h3>
+          <ul className="space-y-2 text-sm">
+            <li><Link className="hover:text-brand" href="/shop">كل المنتجات</Link></li>
+            <li><Link className="hover:text-brand" href="/track">تتبع طلبك</Link></li>
+            <li><Link className="hover:text-brand" href="/contact">اتصل بنا</Link></li>
+            {pages.docs.map((p) => (
+              <li key={p.id}>
+                <Link className="hover:text-brand" href={`/${p.slug}`}>{p.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="mb-4 font-bold text-white">تواصل معنا</h3>
+          <ul className="space-y-3 text-sm">
+            {settings.phone && (
+              <li className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-brand" />
+                <a className="ltr-nums hover:text-brand" href={`tel:${settings.phone}`}>{settings.phone}</a>
+              </li>
+            )}
+            {settings.email && (
+              <li className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-brand" />
+                <a className="hover:text-brand" href={`mailto:${settings.email}`}>{settings.email}</a>
+              </li>
+            )}
+            {(settings.address || settings.city) && (
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                <span>{[settings.address, settings.city].filter(Boolean).join('، ')}</span>
+              </li>
+            )}
+            {settings.openingHours && (
+              <li className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-brand" />
+                <span>{settings.openingHours}</span>
+              </li>
+            )}
+          </ul>
         </div>
       </div>
-      <div className="border-t border-neutral-200 py-6 text-sm dark:border-neutral-700">
-        <div className="container mx-auto flex w-full flex-col items-center gap-1 md:flex-row md:gap-0">
-          <p>
-            &copy; {copyrightDate} {copyrightName}
-            {copyrightName.length && !copyrightName.endsWith('.') ? '.' : ''} All rights reserved.
-          </p>
-          <hr className="mx-4 hidden h-4 w-px border-l border-neutral-400 md:inline-block" />
-          <p>Designed in Michigan</p>
-          <p className="md:ml-auto">
-            <a className="text-black dark:text-white" href="https://payloadcms.com">
-              Crafted by Payload
-            </a>
-          </p>
+      <div className="border-t border-white/10">
+        <div className="container flex flex-col items-center justify-between gap-2 py-5 text-xs sm:flex-row">
+          <p>© {year} {settings.storeName}. جميع الحقوق محفوظة.</p>
+          <p>💵 الدفع عند الاستلام · 🚚 التوصيل لجميع المدن</p>
         </div>
       </div>
     </footer>

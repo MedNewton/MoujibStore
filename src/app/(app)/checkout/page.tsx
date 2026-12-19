@@ -1,49 +1,27 @@
 import type { Metadata } from 'next'
+import React from 'react'
 
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-import React, { Fragment } from 'react'
+import { CheckoutForm } from '@/components/store/CheckoutForm'
+import { getSettings } from '@/lib/store'
 
-import { CheckoutPage } from '@/components/checkout/CheckoutPage'
+export const metadata: Metadata = { title: 'إتمام الطلب', robots: { index: false } }
 
-export default function Checkout() {
+export default async function CheckoutPage() {
+  const settings = await getSettings()
   return (
-    <div className="container min-h-[90vh] flex">
-      {!process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY && (
-        <div>
-          <Fragment>
-            {'To enable checkout, you must '}
-            <a
-              href="https://dashboard.stripe.com/test/apikeys"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              obtain your Stripe API Keys
-            </a>
-            {' then set them as environment variables. See the '}
-            <a
-              href="https://github.com/payloadcms/payload/blob/3.x/templates/ecommerce/README.md#stripe"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              README
-            </a>
-            {' for more details.'}
-          </Fragment>
-        </div>
-      )}
-
-      <h1 className="sr-only">Checkout</h1>
-
-      <CheckoutPage />
+    <div className="container py-8 md:py-12">
+      <h1 className="mb-2 text-2xl font-extrabold md:text-3xl">إتمام الطلب</h1>
+      <p className="mb-8 text-muted-foreground">
+        املأ معلوماتك وسنتصل بك لتأكيد الطلب. الدفع نقدًا عند الاستلام 💵
+      </p>
+      <CheckoutForm
+        delivery={{
+          fee: settings.deliveryFee ?? 0,
+          freeFrom: settings.freeDeliveryFrom ?? null,
+          cityFees: (settings.cityFees || []).map((c) => ({ city: c.city, fee: c.fee })),
+        }}
+        whatsapp={settings.whatsapp}
+      />
     </div>
   )
-}
-
-export const metadata: Metadata = {
-  description: 'Checkout.',
-  openGraph: mergeOpenGraph({
-    title: 'Checkout',
-    url: '/checkout',
-  }),
-  title: 'Checkout',
 }

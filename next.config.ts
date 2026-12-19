@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
     ],
     qualities: [90, 100],
     remotePatterns: [
+      // Product photos stored in Vercel Blob
+      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
       ...[NEXT_PUBLIC_SERVER_URL /* 'https://example.com' */].map((item) => {
         const url = new URL(item)
 

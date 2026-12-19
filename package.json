@@ -1,11 +1,11 @@
 {
   "name": "moujibstore",
   "version": "1.0.0",
-  "description": "Ecommerce template for Payload",
+  "description": "MoujibStore - Arabic e-commerce store + backoffice (Payload CMS + Next.js)",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" payload migrate && cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation rm -rf .next && pnpm build && pnpm start",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
@@ -16,13 +16,16 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "reinstall": "cross-env NODE_OPTIONS=--no-deprecation rm -rf node_modules && rm pnpm-lock.yaml && pnpm --ignore-workspace install",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "stripe-webhooks": "stripe listen --forward-to localhost:3000/api/payments/stripe/webhooks",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/run.ts",
+    "build:next": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.97.0",
+    "@payloadcms/db-postgres": "3.97.0",
     "@payloadcms/email-nodemailer": "3.97.0",
     "@payloadcms/live-preview-react": "3.97.0",
     "@payloadcms/next": "3.97.0",
@@ -30,6 +33,7 @@
     "@payloadcms/plugin-form-builder": "3.97.0",
     "@payloadcms/plugin-seo": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-vercel-blob": "3.97.0",
     "@payloadcms/translations": "3.97.0",
     "@payloadcms/ui": "3.97.0",
     "@radix-ui/react-accordion": "1.2.11",
@@ -38,8 +42,6 @@
     "@radix-ui/react-label": "^2.1.2",
     "@radix-ui/react-select": "^2.1.6",
     "@radix-ui/react-slot": "^1.1.2",
-    "@stripe/react-stripe-js": "^3",
-    "@stripe/stripe-js": "^4.0.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
     "cross-env": "^7.0.3",
@@ -59,11 +61,10 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "react-hook-form": "7.71.1",
+    "server-only": "^0.0.1",
     "sharp": "0.35.4",
     "sonner": "^1.7.2",
-    "stripe": "18.5.0",
-    "tailwind-merge": "^3.4.0",
-    "@payloadcms/db-postgres": "3.97.0"
+    "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

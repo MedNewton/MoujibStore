@@ -3,7 +3,6 @@
 import type { Media as MediaType, Product } from '@/payload-types'
 
 import { Media } from '@/components/Media'
-import { GridTileImage } from '@/components/Grid/tile'
 import { useSearchParams } from 'next/navigation'
 import React, { useEffect } from 'react'
 
@@ -49,15 +48,17 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
 
   return (
     <div>
-      <div className="relative w-full overflow-hidden mb-8">
+      <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-3xl border bg-card">
         <Media
           resource={gallery[current].image}
-          className="w-full"
-          imgClassName="w-full rounded-lg"
+          fill
+          priority
+          imgClassName="object-contain p-4"
         />
       </div>
 
-      <Carousel setApi={setApi} className="w-full" opts={{ align: 'start', loop: false }}>
+      {gallery.length > 1 && (
+      <Carousel setApi={setApi} className="w-full" opts={{ align: 'start', loop: false, direction: 'rtl' }} dir="rtl">
         <CarouselContent>
           {gallery.map((item, i) => {
             if (typeof item.image !== 'object') return null
@@ -68,12 +69,19 @@ export const Gallery: React.FC<Props> = ({ gallery }) => {
                 key={`${item.image.id}-${i}`}
                 onClick={() => setCurrent(i)}
               >
-                <GridTileImage active={i === current} media={item.image} />
+                <button
+                  type="button"
+                  aria-label={`صورة ${i + 1}`}
+                  className={`relative block aspect-square w-full overflow-hidden rounded-xl border bg-card ${i === current ? 'border-ink ring-2 ring-ink' : ''}`}
+                >
+                  <Media resource={item.image} fill imgClassName="object-contain p-1" />
+                </button>
               </CarouselItem>
             )
           })}
         </CarouselContent>
       </Carousel>
+      )}
     </div>
   )
 }

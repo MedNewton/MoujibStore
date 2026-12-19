@@ -1,49 +1,43 @@
-import { AuthProvider } from '@/providers/Auth'
+'use client'
+
 import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
-import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
 import React from 'react'
 
-import { HeaderThemeProvider } from './HeaderTheme'
-import { ThemeProvider } from './Theme'
+import { currenciesConfig } from '@/lib/currency'
 import { SonnerProvider } from '@/providers/Sonner'
 
-export const Providers: React.FC<{
-  children: React.ReactNode
-}> = ({ children }) => {
+export const Providers: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <HeaderThemeProvider>
-          <SonnerProvider />
-          <EcommerceProvider
-            enableVariants={true}
-            api={{
-              cartsFetchQuery: {
-                depth: 2,
-                populate: {
-                  products: {
-                    slug: true,
-                    title: true,
-                    gallery: true,
-                    inventory: true,
-                  },
-                  variants: {
-                    title: true,
-                    inventory: true,
-                  },
-                },
+    <>
+      <SonnerProvider />
+      <EcommerceProvider
+        enableVariants
+        currenciesConfig={currenciesConfig}
+        api={{
+          cartsFetchQuery: {
+            depth: 2,
+            populate: {
+              products: {
+                slug: true,
+                title: true,
+                gallery: true,
+                inventory: true,
+                priceInMAD: true,
+                enableVariants: true,
+                meta: true,
               },
-            }}
-            paymentMethods={[
-              stripeAdapterClient({
-                publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
-              }),
-            ]}
-          >
-            {children}
-          </EcommerceProvider>
-        </HeaderThemeProvider>
-      </AuthProvider>
-    </ThemeProvider>
+              variants: {
+                title: true,
+                inventory: true,
+                priceInMAD: true,
+                options: true,
+              },
+            },
+          },
+        }}
+      >
+        {children}
+      </EcommerceProvider>
+    </>
   )
 }

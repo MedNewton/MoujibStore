@@ -1,11 +1,9 @@
+import { l } from '@/lib/i18n'
 import type { CollectionConfig } from 'payload'
 
 import { Banner } from '@/blocks/Banner/config'
-import { Carousel } from '@/blocks/Carousel/config'
-import { ThreeItemGrid } from '@/blocks/ThreeItemGrid/config'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { adminOnly } from '@/access/adminOnly'
-import { Archive } from '@/blocks/ArchiveBlock/config'
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { FormBlock } from '@/blocks/Form/config'
@@ -30,8 +28,9 @@ export const Pages: CollectionConfig = {
     read: adminOrPublishedStatus,
     update: adminOnly,
   },
+  labels: { singular: l('صفحة', 'Page'), plural: l('الصفحات', 'Pages') },
   admin: {
-    group: 'Content',
+    group: l('المحتوى', 'Content'),
     defaultColumns: ['title', 'slug', 'updatedAt'],
     livePreview: {
       url: ({ data, req }) =>
@@ -91,9 +90,6 @@ export const Pages: CollectionConfig = {
                 CallToAction,
                 Content,
                 MediaBlock,
-                Archive,
-                Carousel,
-                ThreeItemGrid,
                 Banner,
                 FormBlock,
               ],

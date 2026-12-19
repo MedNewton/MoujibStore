@@ -14,12 +14,18 @@ import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
+import { ar } from '@payloadcms/translations/languages/ar'
+import { en } from '@payloadcms/translations/languages/en'
+import { fr } from '@payloadcms/translations/languages/fr'
+import sharp from 'sharp'
+
 import { Categories } from '@/collections/Categories'
+import { Clients } from '@/collections/Clients'
+import { StoreSettings } from '@/globals/StoreSettings'
+import { exportEndpoints, seedEndpoint } from '@/endpoints/export'
 import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
 import { Users } from '@/collections/Users'
-import { Footer } from '@/globals/Footer'
-import { Header } from '@/globals/Header'
 import { plugins } from './plugins'
 
 const filename = fileURLToPath(import.meta.url)
@@ -28,20 +34,35 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
-      beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeDashboard` statement on line 15.
-      beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
+      graphics: {
+        Logo: '@/components/admin/Graphics#AdminLogo',
+        Icon: '@/components/admin/Graphics#AdminIcon',
+      },
+      // Sales dashboard shown at the top of the admin home page.
+      beforeDashboard: ['@/components/admin/Dashboard#Dashboard'],
     },
     user: Users.slug,
+    // Built-in avatar (no external Gravatar requests)
+    avatar: 'default',
+    meta: {
+      titleSuffix: ' - MoujibStore',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
+    },
   },
-  collections: [Users, Pages, Categories, Media],
+  i18n: {
+    // Admin panel in Arabic by default (each user can switch language in their account page).
+    fallbackLanguage: 'ar',
+    supportedLanguages: { ar, fr, en },
+  },
+  collections: [Users, Pages, Categories, Media, Clients],
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URL || '',
+      // Vercel's Neon integration sets DATABASE_URL (pooled) / POSTGRES_URL.
+      connectionString:
+        process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.DATABASE_URI || '',
     },
+    // Schema changes are applied with migrations in production (see `pnpm build`).
+    push: process.env.NODE_ENV !== 'production',
   }),
   editor: lexicalEditor({
     features: () => {
@@ -79,8 +100,8 @@ export default buildConfig({
     },
   }),
   //email: nodemailerAdapter(),
-  endpoints: [],
-  globals: [Header, Footer],
+  endpoints: [...exportEndpoints, seedEndpoint],
+  globals: [StoreSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -89,5 +110,5 @@ export default buildConfig({
   // Sharp is now an optional dependency -
   // if you want to resize images, crop, set focal point, etc.
   // make sure to install it and pass it to the config.
-  // sharp,
+  sharp,
 })

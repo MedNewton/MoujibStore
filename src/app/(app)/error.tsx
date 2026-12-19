@@ -4,18 +4,15 @@ import React from 'react'
 
 export default function Error({ reset }: { reset: () => void }) {
   return (
-    <div className="mx-auto my-4 flex max-w-xl flex-col rounded-lg border border-neutral-200 bg-white p-8 md:p-12 dark:border-neutral-800 dark:bg-black">
-      <h2 className="text-xl font-bold">Oh no!</h2>
-      <p className="my-2">
-        There was an issue with our storefront. This could be a temporary issue, please try your
-        action again.
-      </p>
+    <div className="container py-24 text-center">
+      <h2 className="text-2xl font-extrabold">وقع خطأ مؤقت 😕</h2>
+      <p className="mt-2 text-muted-foreground">المرجو إعادة المحاولة بعد لحظات.</p>
       <button
-        className="mx-auto mt-4 flex w-full items-center justify-center rounded-full bg-blue-600 p-4 tracking-wide text-white hover:opacity-90"
+        className="mt-6 rounded-full bg-ink px-6 py-3 font-bold text-white"
         onClick={() => reset()}
         type="button"
       >
-        Try Again
+        إعادة المحاولة
       </button>
     </div>
   )

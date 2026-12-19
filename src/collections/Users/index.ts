@@ -2,9 +2,9 @@ import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
 import { checkRole } from '@/access/utilities'
+import { l } from '@/lib/i18n'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
 
@@ -12,14 +12,16 @@ export const Users: CollectionConfig = {
   slug: 'users',
   access: {
     admin: ({ req: { user } }) => checkRole(['admin'], user),
-    create: publicAccess,
+    // Only staff accounts: customers order as guests (cash on delivery).
+    create: adminOnly,
     delete: adminOnly,
     read: adminOrSelf,
     unlock: adminOnly,
     update: adminOrSelf,
   },
+  labels: { singular: l('مستخدم', 'User'), plural: l('المستخدمون (الإدارة)', 'Users (staff)') },
   admin: {
-    group: 'Users',
+    group: l('الإعدادات', 'Settings'),
     defaultColumns: ['name', 'email', 'roles'],
     useAsTitle: 'name',
   },
@@ -30,10 +32,12 @@ export const Users: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
+      label: l('الاسم', 'Name'),
     },
     {
       name: 'roles',
       type: 'select',
+      label: l('الصلاحيات', 'Roles'),
       access: {
         create: adminOnlyFieldAccess,
         read: adminOnlyFieldAccess,
@@ -46,11 +50,11 @@ export const Users: CollectionConfig = {
       },
       options: [
         {
-          label: 'admin',
+          label: l('مدير', 'Admin'),
           value: 'admin',
         },
         {
-          label: 'customer',
+          label: l('زبون', 'Customer'),
           value: 'customer',
         },
       ],

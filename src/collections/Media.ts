@@ -1,3 +1,4 @@
+import { l } from '@/lib/i18n'
 import type { CollectionConfig } from 'payload'
 
 import {
@@ -14,8 +15,9 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
+  labels: { singular: l('صورة / ملف', 'Media'), plural: l('الصور والملفات', 'Media') },
   admin: {
-    group: 'Content',
+    group: l('المحتوى', 'Content'),
   },
   slug: 'media',
   access: {
@@ -28,7 +30,7 @@ export const Media: CollectionConfig = {
     {
       name: 'alt',
       type: 'text',
-      required: true,
+      label: l('وصف الصورة', 'Alt text'),
     },
     {
       name: 'caption',
