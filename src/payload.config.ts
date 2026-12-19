@@ -15,8 +15,6 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { ar } from '@payloadcms/translations/languages/ar'
-import { en } from '@payloadcms/translations/languages/en'
-import { fr } from '@payloadcms/translations/languages/fr'
 import sharp from 'sharp'
 
 import { Categories } from '@/collections/Categories'
@@ -27,6 +25,7 @@ import { Media } from '@/collections/Media'
 import { Pages } from '@/collections/Pages'
 import { Users } from '@/collections/Users'
 import { plugins } from './plugins'
+import { arabicAdmin } from './plugins/arabicAdmin'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -50,9 +49,9 @@ export default buildConfig({
     },
   },
   i18n: {
-    // Admin panel in Arabic by default (each user can switch language in their account page).
+    // Admin panel always in Arabic, whatever language the phone or browser uses.
     fallbackLanguage: 'ar',
-    supportedLanguages: { ar, fr, en },
+    supportedLanguages: { ar },
   },
   collections: [Users, Pages, Categories, Media, Clients],
   db: postgresAdapter({
@@ -102,7 +101,8 @@ export default buildConfig({
   //email: nodemailerAdapter(),
   endpoints: [...exportEndpoints, seedEndpoint],
   globals: [StoreSettings],
-  plugins,
+  // arabicAdmin must stay last: it translates the labels the other plugins add.
+  plugins: [...plugins, arabicAdmin],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

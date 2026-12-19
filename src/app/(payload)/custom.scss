@@ -8,3 +8,45 @@
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/*
+ * Arabic (right-to-left) admin fixes for phones.
+ *
+ * 1. Payload parks some invisible elements far off-screen to the left (the rich-text link
+ *    editor, the modal container). In RTL that creates a huge horizontal scroll and the page
+ *    can open scrolled to an empty area. `clip` removes that scroll area (sticky headers keep
+ *    working, unlike with `hidden`).
+ */
+html,
+body {
+  overflow-x: clip;
+}
+
+/*
+ * 2. On phones the menu is as wide as the screen and sits in a grid column next to the page.
+ *    In RTL that grid overflows to the side, so the menu ended up off-screen and the page was
+ *    squeezed into a thin column. Show the open menu as a full-screen layer instead.
+ */
+@media (max-width: 768px) {
+  .template-default--nav-open {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .template-default--nav-open .nav {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: var(--z-modal);
+    background-color: var(--theme-bg);
+  }
+
+  .template-default--nav-open .template-default__wrap {
+    min-width: 0;
+  }
+}
+
+/* 3. Space between tabs (Payload's own spacing is reset by a later rule, so the labels touched). */
+.tabs-field__tab-button + .tabs-field__tab-button {
+  margin-inline-start: 1.5rem;
+}

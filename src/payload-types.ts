@@ -305,7 +305,7 @@ export interface Product {
   meta?: {
     title?: string | null;
     /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     * الحد الأقصى للحجم 12MB، ويُفضّل أقل من 500KB.
      */
     image?: (number | null) | Media;
     description?: string | null;
@@ -376,7 +376,7 @@ export interface VariantOption {
   variantType: number | VariantType;
   label: string;
   /**
-   * should be defaulted or dynamic based on label
+   * تُملأ تلقائيًا من الاسم.
    */
   value: string;
   updatedAt: string;
@@ -407,7 +407,7 @@ export interface VariantType {
 export interface Variant {
   id: number;
   /**
-   * Used for administrative purposes, not shown to customers. This is populated by default.
+   * للاستعمال الداخلي فقط ولا يظهر للزبناء. يُملأ تلقائيًا.
    */
   title?: string | null;
   product: number | Product;
@@ -745,7 +745,7 @@ export interface Page {
             url?: string | null;
             label: string;
             /**
-             * Choose how the link should be rendered.
+             * اختر شكل عرض الرابط.
              */
             appearance?: ('default' | 'outline') | null;
           };
@@ -758,7 +758,7 @@ export interface Page {
   meta?: {
     title?: string | null;
     /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     * الحد الأقصى للحجم 12MB، ويُفضّل أقل من 500KB.
      */
     image?: (number | null) | Media;
     description?: string | null;
@@ -804,7 +804,7 @@ export interface CallToActionBlock {
           url?: string | null;
           label: string;
           /**
-           * Choose how the link should be rendered.
+           * اختر شكل عرض الرابط.
            */
           appearance?: ('default' | 'outline') | null;
         };
@@ -849,7 +849,7 @@ export interface ContentBlock {
           url?: string | null;
           label: string;
           /**
-           * Choose how the link should be rendered.
+           * اختر شكل عرض الرابط.
            */
           appearance?: ('default' | 'outline') | null;
         };
