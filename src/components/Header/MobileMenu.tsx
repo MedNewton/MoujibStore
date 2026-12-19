@@ -20,7 +20,7 @@ export function MobileMenu({ categories, phone }: Props) {
 
   useEffect(() => setIsOpen(false), [pathname, searchParams])
 
-  const linkClass = 'block rounded-lg px-3 py-2.5 font-semibold hover:bg-card'
+  const linkClass = 'block rounded-lg px-3 py-2.5 text-base font-semibold hover:bg-card'
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -37,24 +37,30 @@ export function MobileMenu({ categories, phone }: Props) {
           </SheetTitle>
           <SheetDescription className="sr-only">قائمة التنقل</SheetDescription>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 py-4">
-          <Link className={linkClass} href="/">الرئيسية</Link>
-          <Link className={linkClass} href="/shop">كل المنتجات</Link>
-          <Link className={linkClass} href="/shop?sale=1">🔥 العروض</Link>
-          <p className="mt-4 px-3 text-xs font-bold text-muted-foreground">الفئات</p>
-          {categories.map((c) => (
-            <Link className={linkClass} href={`/category/${c.slug}`} key={c.slug}>
-              {c.title}
-            </Link>
-          ))}
-          <p className="mt-4 px-3 text-xs font-bold text-muted-foreground">مساعدة</p>
-          <Link className={linkClass} href="/track">تتبع طلبك</Link>
-          <Link className={linkClass} href="/contact">اتصل بنا</Link>
-          {phone && (
-            <a className={`${linkClass} flex items-center gap-2`} href={`tel:${phone}`}>
-              <Phone className="h-4" /> <span className="ltr-nums">{phone}</span>
-            </a>
+        <nav className="flex flex-col py-4" aria-label="القائمة">
+          <div className="flex flex-col gap-1">
+            <Link className={linkClass} href="/">الرئيسية</Link>
+            <Link className={linkClass} href="/shop">كل المنتجات</Link>
+            <Link className={linkClass} href="/shop?sale=1">🔥 العروض</Link>
+          </div>
+          {categories.length > 0 && (
+            <div className="mt-3 flex flex-col gap-1 border-t pt-3">
+              {categories.map((c) => (
+                <Link className={linkClass} href={`/category/${c.slug}`} key={c.slug}>
+                  {c.title}
+                </Link>
+              ))}
+            </div>
           )}
+          <div className="mt-3 flex flex-col gap-1 border-t pt-3">
+            <Link className={linkClass} href="/track">تتبع طلبك</Link>
+            <Link className={linkClass} href="/contact">اتصل بنا</Link>
+            {phone && (
+              <a className={`${linkClass} flex items-center gap-2`} href={`tel:${phone}`}>
+                <Phone className="h-4" /> <span className="ltr-nums">{phone}</span>
+              </a>
+            )}
+          </div>
         </nav>
       </SheetContent>
     </Sheet>
