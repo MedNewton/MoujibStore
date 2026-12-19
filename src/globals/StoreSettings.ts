@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { currenciesConfig, MAD } from '@/lib/currency'
+import { revalidateGlobalTag } from '@/hooks/revalidateStoreCache'
 import { l } from '@/lib/i18n'
 
 const priceAdmin = {
@@ -18,6 +19,7 @@ export const StoreSettings: GlobalConfig = {
   label: l('إعدادات المتجر', 'Store settings'),
   admin: { group: l('الإعدادات', 'Settings') },
   access: { read: () => true, update: adminOnly },
+  hooks: { afterChange: [revalidateGlobalTag('store-settings')] },
   fields: [
     {
       type: 'tabs',
@@ -56,7 +58,10 @@ export const StoreSettings: GlobalConfig = {
                 {
                   name: 'whatsapp',
                   type: 'text',
-                  label: l('رقم واتساب (بصيغة دولية مثل 2126XXXXXXXX)', 'WhatsApp (e.g. 2126XXXXXXXX)'),
+                  label: l(
+                    'رقم واتساب (بصيغة دولية مثل 2126XXXXXXXX)',
+                    'WhatsApp (e.g. 2126XXXXXXXX)',
+                  ),
                 },
               ],
             },
@@ -140,7 +145,10 @@ export const StoreSettings: GlobalConfig = {
             {
               name: 'deliveryInfo',
               type: 'textarea',
-              label: l('معلومات التوصيل (تظهر في صفحة المنتج)', 'Delivery info (shown on product page)'),
+              label: l(
+                'معلومات التوصيل (تظهر في صفحة المنتج)',
+                'Delivery info (shown on product page)',
+              ),
               defaultValue: 'التوصيل خلال 24 إلى 72 ساعة. الدفع نقدًا عند الاستلام.',
             },
           ],

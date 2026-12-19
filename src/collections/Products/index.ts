@@ -19,6 +19,7 @@ import {
 
 import { currenciesConfig, MAD } from '@/lib/currency'
 import { l } from '@/lib/i18n'
+import { arabicSlugify, ensureUniqueSlug } from '@/utilities/slugify'
 
 /** Walks a field tree and applies `fn` to every named field. */
 export const mapFields = (fields: Field[], fn: (field: Field) => Field): Field[] =>
@@ -230,8 +231,7 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               name: 'relatedProducts',
               type: 'relationship',
               label: l('منتجات مشابهة', 'Related products'),
-              filterOptions: ({ id }) =>
-                id ? { id: { not_in: [id] } } : { id: { exists: true } },
+              filterOptions: ({ id }) => (id ? { id: { not_in: [id] } } : { id: { exists: true } }),
               hasMany: true,
               relationTo: 'products',
             },
@@ -296,10 +296,14 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         description: l('يُحسب تلقائيًا', 'Computed automatically'),
       },
     },
-    slugField(),
+    slugField({ slugify: arabicSlugify }),
   ],
   hooks: {
     ...defaultCollection.hooks,
+    beforeValidate: [
+      ...(defaultCollection.hooks?.beforeValidate || []),
+      ensureUniqueSlug('products'),
+    ],
     beforeChange: [
       ...(defaultCollection.hooks?.beforeChange || []),
       async ({ data, originalDoc, req }) => {

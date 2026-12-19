@@ -2,7 +2,9 @@ import { slugField } from 'payload'
 import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
+import { revalidateTagAfterChange, revalidateTagAfterDelete } from '@/hooks/revalidateStoreCache'
 import { l } from '@/lib/i18n'
+import { arabicSlugify, ensureUniqueSlug } from '@/utilities/slugify'
 
 export const Categories: CollectionConfig = {
   slug: 'categories',
@@ -19,6 +21,11 @@ export const Categories: CollectionConfig = {
     defaultColumns: ['title', 'sortOrder', 'showOnHome'],
   },
   defaultSort: 'sortOrder',
+  hooks: {
+    beforeValidate: [ensureUniqueSlug('categories')],
+    afterChange: [revalidateTagAfterChange('categories')],
+    afterDelete: [revalidateTagAfterDelete('categories')],
+  },
   fields: [
     { name: 'title', type: 'text', label: l('اسم الفئة', 'Title'), required: true },
     { name: 'description', type: 'textarea', label: l('وصف قصير', 'Short description') },
@@ -37,6 +44,6 @@ export const Categories: CollectionConfig = {
       defaultValue: true,
       admin: { position: 'sidebar' },
     },
-    slugField({ position: undefined }),
+    slugField({ position: undefined, slugify: arabicSlugify }),
   ],
 }
